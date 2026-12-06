@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STARS MARKET</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f101a;
+      --card: #181a29;
+      --card-2: #202337;
+      --accent: #3b82f6;
+      --gold: #facc15;
+      --purple: #8b5cf6;
+      --text: #ffffff;
+      --muted: #8e94b2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed; inset: 0; background: radial-gradient(circle at center, #1e163b 0%, #090a10 75%);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 60px 24px 40px; z-index: 100; text-align: center;
+    }
+    .logo-ring {
+      width: 240px; height: 240px; border-radius: 50%;
+      border: 4px solid var(--gold);
+      box-shadow: 0 0 35px rgba(139, 92, 246, 0.7), inset 0 0 25px rgba(250, 204, 21, 0.4);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle, #1d1b38, #0c0d17);
+      margin-top: 30px; padding: 16px;
+    }
+    .logo-ring .icon { font-size: 46px; margin-bottom: 6px; }
+    .logo-ring h1 {
+      font-size: 26px; font-weight: 900; letter-spacing: 1px;
+      background: linear-gradient(180deg, #fff6b3, #eab308);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+    .logo-ring p { font-size: 11px; color: #e2e8f0; margin-top: 6px; font-weight: 600; }
+    .btn-enter {
+      width: 100%; max-width: 360px; padding: 16px; border: none; border-radius: 16px;
+      background: linear-gradient(90deg, #facc15, #eab308); color: #111827;
+      font-size: 17px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Main Layout */
+    .container { padding: 16px; display: none; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .header small { color: var(--muted); display: block; font-size: 13px; }
+    .header h2 { font-size: 18px; }
+
+    .balance-card {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-radius: 18px; padding: 18px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .balance-card .label { font-size: 12px; opacity: 0.85; letter-spacing: 0.5px; }
+    .balance-card .amount { font-size: 28px; font-weight: 800; margin: 4px 0 10px; }
+    .btn-topup {
+      background: rgba(255,255,255,0.2); border: none; color: #fff;
+      padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .service-card {
+      background: var(--card); border-radius: 16px; padding: 16px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .service-card .emoji { font-size: 22px; margin-bottom: 8px; display: block; }
+    .service-card h3 { font-size: 15px; margin-bottom: 3px; }
+    .service-card p { font-size: 12px; color: var(--muted); }
+
+    .banner-row {
+      background: var(--card); border-radius: 16px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; cursor: pointer; border: 1px solid rgba(255,255,255,0.05);
+    }
+    .banner-row h4 { font-size: 14px; margin-bottom: 2px; }
+    .banner-row p { font-size: 12px; color: var(--muted); }
+
+    /* Sub-pages */
+    .section { display: none; }
+    .section.active { display: block; }
+    .input-box {
+      width: 100%; background: var(--card); border: 1px solid #2e3352;
+      color: #fff; padding: 13px 14px; border-radius: 12px; margin: 10px 0 14px; font-size: 15px;
+    }
+    .tariff {
+      background: var(--card); padding: 14px; border-radius: 14px;
+      border: 1px solid #2e3352; cursor: pointer;
+    }
+    .tariff.selected { border-color: var(--purple); background: rgba(139, 92, 246, 0.15); }
+    .btn-primary {
+      width: 100%; padding: 15px; border-radius: 14px; border: none;
+      background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; margin-top: 12px; cursor: pointer;
+    }
+
+    /* Bottom Nav */
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #141624;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: none; justify-content: space-around; padding: 8px 4px 14px;
+    }
+    .nav button {
+      background: none; border: none; color: var(--muted); font-size: 11px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav button.active { color: #60a5fa; font-weight: 600; }
+    .nav button span { font-size: 18px; }
+  </style>
+</head>
+<body>
+
+  <!-- Kirish ekrani -->
+  <div id="splash">
+    <div></div>
+    <div class="logo-ring">
+      <div class="icon">🛒💎</div>
+      <h1>STARS<br>MARKET</h1>
+      <p>TELEGRAM XIZMATLARI BOZORI<br>STARS • PREMIUM • NFT • IJARASI</p>
+    </div>
+    <button class="btn-enter" onclick="enterApp()">Kirish</button>
+  </div>
+
+  <!-- Asosiy ilova -->
+  <div class="container" id="app">
+    <div class="header">
+      <div>
+        <small>Assalomu alaykum,</small>
+        <h2 id="userName">Foydalanuvchi</h2>
+      </div>
+      <div style="font-size:12px; color:#8e94b2;" id="userId">ID: 000000</div>
+    </div>
+
+    <!-- 1. Bosh sahifa -->
+    <div id="tab-home" class="section active">
+      <div class="balance-card">
+        <div>
+          <div class="label">BALANS</div>
+          <div class="amount" id="balance">0 so'm</div>
+          <button class="btn-topup" onclick="topUp()">To'ldirish →</button>
+        </div>
+        <div style="font-size:44px;">💎</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="service-card" onclick="switchTab('stars')">
+          <span class="emoji">⭐</span>
+          <h3>Stars</h3>
+          <p>Telegram Stars</p>
+        </div>
+        <div class="service-card" onclick="switchTab('premium')">
+          <span class="emoji">👑</span>
+          <h3>Premium</h3>
+          <p>1-12 oy</p>
+        </div>
+        <div class="service-card" onclick="switchTab('gifts')">
+          <span class="emoji">🎁</span>
+          <h3>TG Gifts</h3>
+          <p>NFT va sovg'alar</p>
+        </div>
+        <div class="service-card" onclick="switchTab('profile')">
+          <span class="emoji">👥</span>
+          <h3>Referal</h3>
+          <p>Do'stlarni taklif</p>
+        </div>
+      </div>
+
+      <div class="banner-row" onclick="switchTab('stars')">
+        <div>
+          <h4>📱 Virtual raqam</h4>
+          <p>Telegram uchun raqam, kod avtomatik keladi</p>
+        </div>
+        <span>›</span>
+      </div>
+      <div class="banner-row" onclick="switchTab('stars')">
+        <div>
+          <h4>🎮 O'yinlar (Donat)</h4>
+          <p>PUBG UC, Free Fire, MLBB va boshqalar</p>
+        </div>
+        <span>›</span>
+      </div>
+    </div>
+
+    <!-- 2. Premium -->
+    <div id="tab-premium" class="section">
+      <h3>👑 Telegram Premium</h3>
+      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Premium obuna — barcha imkoniyatlar</p>
+      <input class="input-box" id="premUser" placeholder="@username kiriting" />
+      <div class="grid-2">
+        <div class="tariff selected" onclick="selectTariff(this, '3 oy - 162 999 so\'m')">
+          <b>3 oy</b><br><small>162 999 so'm</small>
+        </div>
+        <div class="tariff" onclick="selectTariff(this, '6 oy - 212 999 so\'m')">
+          <b>6 oy</b><br><small>212 999 so'm</small>
+        </div>
+        <div class="tariff" onclick="selectTariff(this, '12 oy - 355 999 so\'m')">
+          <b>12 oy</b><br><small>355 999 so'm</small>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="sendOrder('Telegram Premium')">Sotib olish</button>
+    </div>
+
+    <!-- 3. Stars -->
+    <div id="tab-stars" class="section">
+      <h3>⭐ Telegram Stars</h3>
+      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Tezkor va arzon Stars xaridi</p>
+      <input class="input-box" id="starsUser" placeholder="@username kiriting" />
+      <div class="grid-2">
+        <div class="tariff selected" onclick="selectTariff(this, '50 Stars - 13 000 so\'m')">
+          <b>50 Stars</b><br><small>13 000 so'm</small>
+        </div>
+        <div class="tariff" onclick="selectTariff(this, '100 Stars - 25 500 so\'m')">
+          <b>100 Stars</b><br><small>25 500 so'm</small>
+        </div>
+        <div class="tariff" onclick="selectTariff(this, '500 Stars - 125 000 so\'m')">
+          <b>500 Stars</b><br><small>125 000 so'm</small>
+        </div>
+        <div class="tariff" onclick="selectTariff(this, '1000 Stars - 248 000 so\'m')">
+          <b>1000 Stars</b><br><small>248 000 so'm</small>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="sendOrder('Telegram Stars')">Xarid qilish</button>
+    </div>
+
+    <!-- 4. Gifts & Rent -->
+    <div id="tab-gifts" class="section">
+      <h3>🎁 Telegram Gifts & Ijara</h3>
+      <div class="banner-row" style="margin-top:12px;">
+        <div><h4>Sharp Tongue #5010</h4><p>2 221 so'm / kun • 1-3 kun</p></div>
+        <button class="btn-topup" style="background:var(--purple);" onclick="sendOrder('Ijara: Sharp Tongue #5010')">Ijara</button>
+      </div>
+      <div class="banner-row">
+        <div><h4>UFC Strike #2950</h4><p>2 221 so'm / kun • 1-34 kun</p></div>
+        <button class="btn-topup" style="background:var(--purple);" onclick="sendOrder('Ijara: UFC Strike #2950')">Ijara</button>
+      </div>
+      <div class="banner-row">
+        <div><h4>Moon Pendant #76420</h4><p>2 061 so'm / kun • 2-34 kun</p></div>
+        <button class="btn-topup" style="background:var(--purple);" onclick="sendOrder('Ijara: Moon Pendant #76420')">Ijara</button>
+      </div>
+    </div>
+
+    <!-- 5. Profil -->
+    <div id="tab-profile" class="section">
+      <div class="service-card" style="margin-bottom:12px;">
+        <h3 id="profNick">@username</h3>
+        <p id="profId">ID: 000000</p>
+      </div>
+      <div class="banner-row" onclick="topUp()">
+        <div><h4>💳 Balansni to'ldirish</h4><p>Click / Payme / Karta orqali</p></div>
+        <span>›</span>
+      </div>
+      <div class="banner-row" onclick="copyRef()">
+        <div><h4>🔗 Do'stlarni taklif qilish</h4><p>Referal havolani nusxalash</p></div>
+        <span>📋</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pastki menyu -->
+  <div class="nav" id="bottomNav">
+    <button class="active" onclick="switchTab('home', this)"><span>🏠</span>Bosh sahifa</button>
+    <button onclick="switchTab('premium', this)"><span>👑</span>Premium</button>
+    <button onclick="switchTab('stars', this)"><span>⭐</span>Stars</button>
+    <button onclick="switchTab('gifts', this)"><span>🎁</span>Gifts</button>
+    <button onclick="switchTab('profile', this)"><span>👤</span>Profil</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    let selectedPlan = "3 oy - 162 999 so'm";
+    const user = tg.initDataUnsafe?.user;
+    if (user) {
+      document.getElementById('userName').innerText = user.first_name || 'Foydalanuvchi';
+      document.getElementById('userId').innerText = 'ID: ' + user.id;
+      document.getElementById('profNick').innerText = user.username ? '@' + user.username : user.first_name;
+      document.getElementById('profId').innerText = 'ID: ' + user.id;
+      if (user.username) {
+        document.getElementById('premUser').value = '@' + user.username;
+        document.getElementById('starsUser').value = '@' + user.username;
+      }
+    }
+
+    function enterApp() {
+      document.getElementById('splash').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      document.getElementById('bottomNav').style.display = 'flex';
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (btn) {
+        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+
+    function selectTariff(el, text) {
+      el.parentElement.querySelectorAll('.tariff').forEach(t => t.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedPlan = text;
+    }
+
+    function topUp() {
+      tg.showAlert("Balansni to'ldirish uchun botga chek yuboring yoki admin bilan bog'laning.");
+    }
+
+    function copyRef() {
+      const id = user ? user.id : '12345';
+      navigator.clipboard?.writeText(`https://t.me/StarsMarketBot?start=${id}`);
+      tg.showAlert("Referal havola nusxalandi!");
+    }
+
+    function sendOrder(service) {
+      const target = document.getElementById('premUser').value || document.getElementById('starsUser').value || 'O\'zimga';
+      const payload = JSON.stringify({ service, plan: selectedPlan, target });
+      tg.sendData(payload);
+    }
+  </script>
+</body>
+</html>
